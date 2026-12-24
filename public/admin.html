@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff7a1a">
+<title>顾问工作台｜胖猫教育客服系统</title>
+<style>
+:root{
+  --brand:#ff7a1a;--brand-2:#ff9a4d;--brand-dark:#e5670c;--brand-light:#fff3e8;
+  --bg:#f6f7f9;--card:#fff;--text:#20242b;--sub:#98a0ad;--line:#edeff3;
+  --danger:#e5484d;--ok:#2f9e63;
+  --shadow-sm:0 1px 3px rgba(32,36,43,.05);
+  --shadow-md:0 6px 24px rgba(32,36,43,.08);
+  --shadow-brand:0 8px 20px rgba(255,122,26,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,158,99,.35)}50%{box-shadow:0 0 0 4px rgba(47,158,99,0)}}
+
+/* ---------- 登录 ---------- */
+#login{height:100%;display:flex;align-items:center;justify-content:center;background:
+  radial-gradient(circle at 15% 20%,rgba(255,122,26,.08),transparent 40%),
+  radial-gradient(circle at 85% 80%,rgba(255,154,77,.08),transparent 40%),var(--bg)}
+.login-card{background:var(--card);border-radius:24px;padding:42px 36px;width:360px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow-md);animation:popIn .4s ease}
+.login-card .logo{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:var(--shadow-brand)}
+.login-card h1{font-size:19px;margin-bottom:6px;font-weight:800;letter-spacing:.5px}
+.login-card p{font-size:12px;color:var(--sub);margin-bottom:24px;letter-spacing:1px}
+.login-card input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;font-size:14px;outline:none;margin-bottom:12px;background:var(--bg);transition:.2s}
+.login-card input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(255,122,26,.08)}
+.btn-main{width:100%;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:none;border-radius:13px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-brand);transition:.15s;letter-spacing:1px}
+.btn-main:active{transform:scale(.97)}
+.err{color:var(--danger);font-size:12px;min-height:16px;margin-bottom:6px}
+
+/* ---------- 主框架 ---------- */
+#main{display:none;height:100%;grid-template-columns:320px 1fr;grid-template-rows:60px 1fr}
+#main.show{display:grid;animation:fadeIn .3s ease}
+header{grid-column:1/3;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:5}
+header .avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:var(--shadow-brand)}
+header b{font-size:15px;font-weight:800;letter-spacing:.3px}
+header .code{margin-left:auto;font-size:12px;color:var(--sub);background:var(--bg);border:1px solid var(--line);padding:7px 14px;border-radius:99px}
+header .code b{color:var(--brand);letter-spacing:2px;cursor:pointer;font-size:13px}
+header .tabs{display:flex;gap:4px;margin-left:16px;background:var(--bg);border-radius:12px;padding:4px}
+header .tabs button{border:none;background:none;font-size:13px;padding:7px 16px;border-radius:9px;cursor:pointer;color:var(--sub);transition:.15s;font-weight:600}
+header .tabs button.on{background:var(--card);color:var(--brand);box-shadow:var(--shadow-sm)}
+.badge{background:var(--danger);color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;margin-left:5px}
+
+/* ---------- 会话列表 ---------- */
+#sidebar{background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
+.sess{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:11px;align-items:center;transition:.15s;position:relative}
+.sess:hover{background:var(--bg)}
+.sess.on{background:var(--brand-light)}
+.sess.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.sess .avatar{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4a5568,#2d3748);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.sess .info{flex:1;min-width:0}
+.sess .info b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.sess .info span{font-size:11.5px;color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.sess .unread{background:var(--danger);color:#fff;border-radius:10px;font-size:10px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center;padding:0 6px;font-weight:700;box-shadow:0 3px 8px rgba(229,72,77,.3)}
+.empty{padding:56px 24px;text-align:center;color:var(--sub);font-size:13px;line-height:2.1}
+.empty .ic{font-size:36px;display:block;margin-bottom:10px;opacity:.7}
+
+/* ---------- 聊天面板 ---------- */
+#pane{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+#paneHead{padding:14px 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;flex-shrink:0;display:flex;align-items:center;gap:8px}
+#paneHead .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+#msgs{flex:1;overflow-y:auto;padding:20px;scroll-behavior:smooth}
+.msg{display:flex;margin-bottom:16px;gap:9px;animation:popIn .25s ease}
+.msg.me{flex-direction:row-reverse}
+.msg .avatar{width:34px;height:34px;border-radius:11px;font-size:13px;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;box-shadow:var(--shadow-sm)}
+.msg.them .avatar{background:linear-gradient(135deg,#4a5568,#2d3748)}
+.msg.me .avatar{background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+.msg .col{max-width:62%;display:flex;flex-direction:column}
+.msg.me .col{align-items:flex-end}
+.bubble{padding:11px 14px;border-radius:4px 16px 16px 16px;font-size:14px;line-height:1.65;word-break:break-word;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.msg.me .bubble{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:none;border-radius:16px 4px 16px 16px;box-shadow:var(--shadow-brand)}
+.bubble audio{width:220px;height:36px;display:block}
+.time{font-size:10px;color:var(--sub);margin-top:5px;padding:0 2px}
+#replybar{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:13px 18px;display:flex;gap:10px;flex-shrink:0}
+#replybar textarea{flex:1;border:1.5px solid var(--line);border-radius:22px;padding:11px 17px;font-size:14px;resize:none;height:45px;outline:none;font-family:inherit;background:var(--bg);transition:.2s;line-height:1.5}
+#replybar textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(255,122,26,.08)}
+#replybar button{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:none;border-radius:99px;padding:0 26px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-brand);transition:.15s}
+#replybar button:active{transform:scale(.95)}
+#noSel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);font-size:14px;gap:12px}
+#noSel .ic{font-size:44px;opacity:.6}
+
+/* ---------- 投诉列表 ---------- */
+#complaints{display:none;overflow-y:auto;padding:20px;background:var(--bg)}
+#complaints.show{display:block}
+.cp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow-sm);animation:popIn .3s ease}
+.cp .head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cp .head b{font-size:14.5px;font-weight:800}
+.cp .tag{font-size:11px;background:var(--brand-light);color:var(--brand);border-radius:99px;padding:3px 11px;font-weight:700}
+.cp .tag.done{background:#e6f6ee;color:var(--ok)}
+.cp .meta{font-size:12px;color:var(--sub);margin-bottom:8px}
+.cp .desc{font-size:13px;line-height:1.75;white-space:pre-wrap}
+.cp .imgs{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.cp .imgs img{width:82px;height:82px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer;box-shadow:var(--shadow-sm);transition:.15s}
+.cp .imgs img:hover{transform:scale(1.04)}
+.cp button{margin-top:12px;border:1.5px solid #cdeeda;background:#f2fbf6;border-radius:99px;padding:7px 18px;font-size:12px;cursor:pointer;color:var(--ok);font-weight:700;transition:.15s}
+.cp button:active{transform:scale(.95)}
+#imgView{display:none;position:fixed;inset:0;background:rgba(15,17,20,.85);backdrop-filter:blur(4px);z-index:99;align-items:center;justify-content:center;cursor:pointer}
+#imgView.show{display:flex;animation:fadeIn .2s ease}
+#imgView img{max-width:92%;max-height:92%;border-radius:12px;box-shadow:var(--shadow-md)}
+.toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:rgba(25,28,33,.85);backdrop-filter:blur(6px);color:#fff;font-size:13px;padding:11px 20px;border-radius:13px;z-index:120;display:none;box-shadow:var(--shadow-md)}
+.toast.show{display:block;animation:popIn .25s ease}
+@media(max-width:760px){#main.show{grid-template-columns:1fr}#sidebar{display:none}#main.chatting #sidebar{display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="logo">🐱</div>
+    <h1>顾问工作台</h1>
+    <p>胖猫教育客服系统 · 人工跟进</p>
+    <input type="password" id="pwd" placeholder="顾问密码" onkeydown="if(event.key==='Enter')login()">
+    <div class="err" id="loginErr"></div>
+    <button class="btn-main" onclick="login()">登 录</button>
+  </div>
+</div>
+
+<div id="main">
+  <header>
+    <div class="avatar">🐱</div><b>顾问工作台</b>
+    <div class="tabs">
+      <button id="tabChat" class="on" onclick="switchTab('chat')">会话</button>
+      <button id="tabCp" onclick="switchTab('cp')">投诉反馈<span class="badge" id="cpBadge" style="display:none">0</span></button>
+    </div>
+    <div class="code">分享码 <b id="shareCode" title="点击复制访客链接" onclick="copyLink()">········</b></div>
+  </header>
+  <div id="sidebar"><div class="empty"><span class="ic">💬</span>暂无访客会话<br>把访客链接发给用户即可开始</div></div>
+  <div id="pane">
+    <div id="noSel"><span class="ic">👈</span>选择左侧会话开始回复</div>
+    <div id="paneHead" style="display:none"></div>
+    <div id="msgs" style="display:none"></div>
+    <div id="replybar" style="display:none">
+      <textarea id="replyInput" placeholder="输入回复，Enter 发送…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendReply()}"></textarea>
+      <button onclick="sendReply()">发送</button>
+    </div>
+  </div>
+  <div id="complaints"></div>
+</div>
+
+<div id="imgView" onclick="this.classList.remove('show')"><img id="imgViewSrc"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem('pm_admin_online_token')||'';
+let sessions=[], complaints=[], curSid=null, shareCode='';
+let pollTimer=null, polling=false, lastMsgTs=0;
+let seenTs={}, unread={}, notifiedTs={}, cpUnhandled=0;
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(ts){const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+async function api(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+
+async function login(){
+  const r=await api('/api/admin/login',{password:$('pwd').value});
+  if(r.error){$('loginErr').textContent=r.error;return;}
+  token=r.token; localStorage.setItem('pm_admin_online_token',token);
+  enterMain();
+}
+async function enterMain(){
+  const r=await fetch('/api/admin/data?token='+token).then(r=>r.json());
+  if(r.error){localStorage.removeItem('pm_admin_online_token');$('login').style.display='flex';return;}
+  $('login').style.display='none';$('main').classList.add('show');
+  shareCode=r.shareCode;$('shareCode').textContent=shareCode;
+  sessions=r.sessions;complaints=r.complaints;
+  cpUnhandled=complaints.filter(c=>!c.handled).length;
+  sessions.forEach(s=>{ if(s.last&&seenTs[s.id]===undefined)seenTs[s.id]=s.last.ts; });
+  renderSessions();renderComplaints();startPolling();
+}
+function copyLink(){
+  const url=location.origin+'/?code='+shareCode;
+  navigator.clipboard.writeText(url).then(()=>toast('访客链接已复制：'+url)).catch(()=>prompt('访客链接：',url));
+}
+
+/* 轮询实时刷新（在线版机制） */
+function startPolling(){ clearInterval(pollTimer); pollTimer=setInterval(pollOnce,2500); }
+async function pollOnce(){
+  if(polling)return; polling=true;
+  try{
+    const r=await fetch(`/api/admin/poll?token=${token}&sid=${curSid||''}&after=${lastMsgTs}`).then(r=>r.json());
+    if(r.error){clearInterval(pollTimer);toast(r.error);localStorage.removeItem('pm_admin_online_token');location.reload();return;}
+    /* 会话列表 + 未读 */
+    r.sessions.forEach(s=>{
+      if(s.last && s.last.from==='visitor' && s.last.ts>(seenTs[s.id]||0) && s.id!==curSid){
+        if(notifiedTs[s.id]!==s.last.ts){ unread[s.id]=(unread[s.id]||0)+1; notifiedTs[s.id]=s.last.ts; beep(); }
+      }
+    });
+    sessions=r.sessions; renderSessions();
+    /* 当前会话新消息 */
+    if(curSid){
+      let added=false;
+      (r.messages||[]).forEach(m=>{
+        lastMsgTs=Math.max(lastMsgTs,m.ts);
+        if(document.querySelector(`[data-mid="${m.id}"]`))return;
+        renderOne(m); added=true;
+        if(m.from==='visitor')seenTs[curSid]=Math.max(seenTs[curSid]||0,m.ts);
+      });
+      if(added)$('msgs').scrollTop=$('msgs').scrollHeight;
+      const s=sessions.find(x=>x.id===curSid);
+      if(s)$('paneHead').innerHTML=`<span class="dot"></span>${esc(s.nickname)}${r.typing?'<span style="color:var(--sub);font-weight:400;font-size:12px">（正在输入…）</span>':''}`;
+    }
+    /* 投诉更新 */
+    if(r.cpUnhandled>cpUnhandled){
+      const cr=await fetch('/api/admin/complaints?token='+token).then(r=>r.json());
+      if(!cr.error){complaints=cr.complaints;renderComplaints();toast('收到新的投诉反馈');beep();}
+    }
+    cpUnhandled=r.cpUnhandled;
+  }catch(e){}
+  polling=false;
+}
+
+function renderSessions(){
+  const box=$('sidebar');
+  if(!sessions.length){box.innerHTML='<div class="empty"><span class="ic">💬</span>暂无访客会话<br>点击右上角分享码复制访客链接</div>';return;}
+  box.innerHTML='';
+  sessions.forEach(s=>{
+    const div=document.createElement('div');
+    div.className='sess'+(s.id===curSid?' on':'');
+    div.onclick=()=>openSession(s.id);
+    const u=unread[s.id]||0;
+    div.innerHTML=`<div class="avatar">${esc(s.nickname.charAt(0))}</div>
+      <div class="info"><b>${esc(s.nickname)}</b><span>${s.last?esc((s.last.from==='visitor'?'访客：':'我：')+s.last.text):'暂无消息'}</span></div>
+      ${u?`<div class="unread">${u}</div>`:''}`;
+    box.appendChild(div);
+  });
+}
+async function openSession(sid){
+  curSid=sid; lastMsgTs=0;
+  const r=await fetch(`/api/admin/messages?token=${token}&sid=${sid}`).then(r=>r.json());
+  if(r.error){toast(r.error);return;}
+  $('noSel').style.display='none';
+  $('paneHead').style.display='flex';$('msgs').style.display='block';$('replybar').style.display='flex';
+  $('paneHead').innerHTML=`<span class="dot"></span>${esc(r.nickname)}`;
+  $('msgs').innerHTML='';
+  r.messages.forEach(m=>{renderOne(m);lastMsgTs=Math.max(lastMsgTs,m.ts);});
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+  seenTs[sid]=lastMsgTs; unread[sid]=0; renderSessions();
+  $('replyInput').focus();
+}
+function renderOne(m){
+  if(document.querySelector(`[data-mid="${m.id}"]`))return;
+  const me=m.from==='advisor';
+  const div=document.createElement('div');
+  div.className='msg '+(me?'me':'them');
+  div.dataset.mid=m.id;
+  const s=sessions.find(x=>x.id===curSid);
+  const av=me?'🐱':esc((s?.nickname||'访').charAt(0));
+  const body=m.type==='audio'?`<audio controls src="${m.content}"></audio>`:esc(m.content).replace(/\n/g,'<br>');
+  div.innerHTML=`<div class="avatar">${av}</div><div class="col"><div class="bubble">${body}</div><div class="time">${fmt(m.ts)}</div></div>`;
+  $('msgs').appendChild(div);
+}
+async function sendReply(){
+  const v=$('replyInput').value.trim();
+  if(!v||!curSid)return;
+  $('replyInput').value='';
+  const r=await api('/api/admin/send',{token,sid:curSid,content:v});
+  if(r.error){toast(r.error);return;}
+  if(r.message){renderOne(r.message);lastMsgTs=Math.max(lastMsgTs,r.message.ts);seenTs[curSid]=Math.max(seenTs[curSid]||0,r.message.ts);$('msgs').scrollTop=$('msgs').scrollHeight;}
+}
+let typingLast=0;
+$('replyInput').addEventListener('input',()=>{
+  const now=Date.now();
+  if(curSid&&now-typingLast>1500){typingLast=now;api('/api/admin/typing',{token,sid:curSid});}
+});
+function switchTab(t){
+  $('tabChat').classList.toggle('on',t==='chat');
+  $('tabCp').classList.toggle('on',t==='cp');
+  $('sidebar').style.display=t==='chat'?'':'none';
+  $('pane').style.display=t==='chat'?'flex':'none';
+  $('complaints').classList.toggle('show',t==='cp');
+}
+function renderComplaints(){
+  const unhandled=complaints.filter(c=>!c.handled).length;
+  $('cpBadge').style.display=unhandled?'':'none';
+  $('cpBadge').textContent=unhandled;
+  const box=$('complaints');
+  if(!complaints.length){box.innerHTML='<div class="empty"><span class="ic">📮</span>暂无投诉反馈</div>';return;}
+  box.innerHTML='';
+  complaints.forEach(c=>{
+    const div=document.createElement('div');div.className='cp';
+    div.innerHTML=`<div class="head"><b>${esc(c.type)}</b><span class="tag ${c.handled?'done':''}">${c.handled?'已处理':'待处理'}</span></div>
+      <div class="meta">访客：${esc(c.nickname)} ｜ 电话：${esc(c.phone)} ｜ ${fmt(c.ts)}</div>
+      <div class="desc">${esc(c.desc)||'（未填写情况说明）'}</div>
+      <div class="imgs">${(c.images||[]).map(src=>`<img src="${src}" onclick="viewImg(this.src)">`).join('')}</div>
+      ${c.handled?'':`<button onclick="handleCp('${c.id}')">✓ 标记已处理</button>`}`;
+    box.appendChild(div);
+  });
+}
+async function handleCp(id){
+  await api('/api/admin/complaint-handle',{token,id});
+  const c=complaints.find(x=>x.id===id);if(c)c.handled=true;
+  renderComplaints();
+}
+function viewImg(src){$('imgViewSrc').src=src;$('imgView').classList.add('show');}
+let audioCtx=null;
+function beep(){
+  try{
+    audioCtx=audioCtx||new AudioContext();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.frequency.value=660;g.gain.setValueAtTime(.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.35);
+    o.start();o.stop(audioCtx.currentTime+.35);
+  }catch(e){}
+}
+if(token)enterMain();
+</script>
+</body>
+</html>
