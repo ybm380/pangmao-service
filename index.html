@@ -282,15 +282,31 @@ function fmtTime(ts){ const d=new Date(ts); return `${String(d.getHours()).padSt
 const SB_URL='https://gguekpatzqtmbtngydme.supabase.co';
 const SB_KEY='sb_publishable_nwZT-VlXGzz1Yg9lOQ4rDQ_kLy08uZf';
 async function rpc(fn, params){
-  const r = await fetch(SB_URL+'/rest/v1/rpc/'+fn, {method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(params||{})});
-  return r.json();
+  try{
+    const r = await fetch(SB_URL+'/rest/v1/rpc/'+fn, {method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(params||{})});
+    return await r.json();
+  }catch(e){ return {error:'网络连接失败，请检查网络后重试'}; }
 }
+function fixAudio(m){ if(m && typeof m.content==='string' && m.content.indexOf('data:audio')===0) m.type='audio'; return m; }
 async function api(url, body){
-  if(url==='/api/resume') return rpc('visitor_resume',{p_sid:body.sid,p_token:body.token});
+  if(url==='/api/resume'){
+    const r = await rpc('visitor_resume',{p_sid:body.sid,p_token:body.token});
+    if(!r.error){
+      if(!r.nickname){ let sv={}; try{ sv=JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){} r.nickname=sv.nickname||'访客'; }
+      r.messages=(r.messages||[]).map(fixAudio);
+    }
+    return r;
+  }
   if(url==='/api/join') return rpc('visitor_join',{p_code:body.code,p_nickname:body.nickname});
-  if(url==='/api/send') return rpc('visitor_send',{p_sid:body.sid,p_token:body.token,p_type:body.type,p_content:body.content});
-  if(url==='/api/typing') return rpc('visitor_typing',{p_sid:body.sid,p_token:body.token});
-  if(url==='/api/complaint') return rpc('submit_complaint',{p_sid:body.sid,p_type:body.type,p_phone:body.phone,p_desc:body.desc,p_images:body.images});
+  if(url==='/api/send'){
+    const s = await rpc('visitor_send',{p_sid:body.sid,p_token:body.token,p_content:body.content});
+    if(s.error) return s;
+    const m = s.message||s;
+    if(body.type==='audio') m.type='audio';
+    return {message:fixAudio(m)};
+  }
+  if(url==='/api/typing') return {ok:true};
+  if(url==='/api/complaint') return rpc('visitor_complaint',{p_sid:body.sid,p_token:token,p_type:body.type,p_content:body.desc,p_contact:body.phone});
   return {error:'unknown'};
 }
 async function checkCode(code){ const ok = await rpc('check_share_code',{p_code:code}); return {ok: ok===true}; }
@@ -382,6 +398,7 @@ async function pollOnce(){
     if(r.error){ clearInterval(pollTimer); toast(r.error); return; }
     let gotAdvisor = false;
     (r.messages||[]).forEach(m=>{
+      fixAudio(m);
       lastTs = Math.max(lastTs, m.ts);
       if(document.querySelector(`[data-mid="${m.id}"]`)) return;
       renderMsg(m,true);

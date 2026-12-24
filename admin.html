@@ -285,7 +285,8 @@ function renderOne(m){
   div.dataset.mid=m.id;
   const s=sessions.find(x=>x.id===curSid);
   const av=me?'🐱':esc((s?.nickname||'访').charAt(0));
-  const body=m.type==='audio'?`<audio controls src="${m.content}"></audio>`:esc(m.content).replace(/\n/g,'<br>');
+  const isAudio=m.type==='audio'||(typeof m.content==='string'&&m.content.indexOf('data:audio')===0);
+  const body=isAudio?`<audio controls src="${m.content}"></audio>`:esc(m.content).replace(/\n/g,'<br>');
   div.innerHTML=`<div class="avatar">${av}</div><div class="col"><div class="bubble">${body}</div><div class="time">${fmt(m.ts)}</div></div>`;
   $('msgs').appendChild(div);
 }
