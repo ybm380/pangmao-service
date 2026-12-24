@@ -163,7 +163,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function fmt(ts){const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
 async function rpc(fn,params){
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(accessToken||SB_KEY)},body:JSON.stringify(params||{})});
-  return r.json();
+  const d=await r.json();
+  if(d&&typeof d==='object'&&!Array.isArray(d)&&d.code&&d.message&&d.error===undefined)return {error:d.message};
+  return d;
 }
 async function doRefresh(){
   if(!refreshToken)return false;
@@ -196,7 +198,7 @@ async function login(){
 async function enterMain(){
   let r=await rpc('admin_data',{});
   if(r.error&&await doRefresh())r=await rpc('admin_data',{});
-  if(r.error){logout();return;}
+  if(r.error||!r.sessions){toast('接口异常：'+(r.error||JSON.stringify(r).slice(0,150)));logout();return;}
   $('login').style.display='none';$('main').classList.add('show');
   shareCode=r.shareCode;$('shareCode').textContent=shareCode;
   sessions=r.sessions;complaints=r.complaints;
@@ -216,7 +218,7 @@ async function pollOnce(){
   try{
     let r=await rpc('admin_poll',{p_sid:curSid||'',p_after:lastMsgTs});
     if(r.error&&await doRefresh())r=await rpc('admin_poll',{p_sid:curSid||'',p_after:lastMsgTs});
-    if(r.error){toast('登录已失效，请重新登录');logout();return;}
+    if(r.error){toast('接口异常：'+r.error);logout();return;}
     /* 会话列表 + 未读 */
     r.sessions.forEach(s=>{
       if(s.last && s.last.from==='visitor' && s.last.ts>(seenTs[s.id]||0) && s.id!==curSid){
